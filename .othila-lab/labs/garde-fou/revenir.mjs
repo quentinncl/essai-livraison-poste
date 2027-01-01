@@ -28,8 +28,6 @@ export const prediction = {
   expected: "moins d'une minute"
 };
 
-const heure = (date) => date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-
 // La panne : la première arrivée de la version de Camille en production, et la dernière version arrivée avant elle.
 async function panne() {
   await teteDePrincipale();
@@ -64,13 +62,15 @@ export const checks = avecIndice('garde-fou', 'revenir', [
   }),
   distant({
     id: 'rien-reconstruit',
-    label: "le retour n'a rien reconstruit : aucun job de construction n'a tourné pour cette version depuis la panne",
+    label: "le retour n'a rien reconstruit : un seul job a été relancé, celui qui met en production",
     run: async () => {
-      const { debut, avant } = await panne();
+      const { avant } = await panne();
       const [execution] = await executions({ head_sha: avant, event: 'push' });
       assert(execution, `Attendu : l'exécution du commit ${avant.slice(0, 7)}. Constaté : GitHub ne la trouve plus.`);
-      const apres = (await jobsDe(execution)).filter((j) => j.started_at && new Date(j.started_at) > debut);
-      assert(apres.length <= 1, `Attendu : un seul job relancé, celui qui met en production. Constaté : ${apres.length} jobs (${apres.map((j) => j.name).join(', ')}), le premier à ${heure(new Date(apres[0]?.started_at ?? debut))}. L'image a été refaite, alors qu'elle existait. Peut-on relancer un seul job ?`);
+      assert(execution.run_attempt > 1, `Attendu : un job relancé pour le commit ${avant.slice(0, 7)}. Constaté : aucun. Comment la production est-elle revenue ?`);
+      // Une relance ne fait tourner que les jobs demandés ; les autres gardent l'heure de leur premier passage.
+      const relances = (await jobsDe(execution)).filter((j) => j.started_at && new Date(j.started_at) >= new Date(execution.run_started_at));
+      assert(relances.length === 1, `Attendu : un seul job relancé. Constaté : ${relances.length} (${relances.map((j) => j.name).join(', ')}). L'image existait déjà, et elle a été refaite. Peut-on ne relancer que le dernier job ?`);
     }
   })
 ]);
