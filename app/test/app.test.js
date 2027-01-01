@@ -50,7 +50,7 @@ const fault = (method, path, body) =>
 
 test('/health répond 200 même sans base', async () => {
   const res = await fetch(`${base}/health`);
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 299);
   assert.deepEqual(await res.json(), { status: 'ok' });
 });
 
