@@ -4,7 +4,7 @@ import { dockerExec, requireDocker } from './docker.mjs';
 import { run } from './run.mjs';
 
 export const SERVICE = 'valmorin_guichet';
-export const DEPLOYER = 'docker stack deploy --resolve-image never -c environnements/essaim.yml valmorin';
+export const DEPLOYER = 'docker stack deploy --detach=true --resolve-image never -c environnements/essaim.yml valmorin';
 
 const lignes = (r) => r.stdout.trim().split('\n').filter(Boolean);
 

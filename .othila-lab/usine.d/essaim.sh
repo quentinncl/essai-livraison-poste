@@ -6,6 +6,8 @@ source "$USINE_D/_lib.sh"
 
 # L'orchestrateur de Docker s'appelle Swarm, « l'essaim ». Il est déjà dans Docker : rien à télécharger. Ses conteneurs se
 # retrouvent sur leur propre réseau, valmorin-essaim ; la base de production le rejoint, avec ses réservations.
+# On ne propose jamais de l'éteindre : « docker swarm leave » fait oublier à Docker le nom de tous les conteneurs en marche,
+# ceux des autres projets compris, jusqu'à leur redémarrage (constaté le 1er janvier 2027, Docker 29.10.1).
 RESEAU=valmorin-essaim PILE=valmorin BASE=valmorin-production-db
 
 fin() {
@@ -17,7 +19,7 @@ fin() {
   else
     warn "réseau $RESEAU gardé : un conteneur l'utilise encore"
   fi
-  info "Pour éteindre aussi l'orchestrateur : docker swarm leave --force"
+  info "L'orchestrateur reste allumé : il ne gêne rien, et n'a plus rien à faire."
 }
 
 main() {
