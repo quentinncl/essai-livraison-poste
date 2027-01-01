@@ -3,7 +3,7 @@
 **10 minutes, avant la première étape du lab `orchestration`.** Coupe ton terminal en deux : le cours d'un côté, tes commandes de
 l'autre.
 
-Tout s'appelle `essai-…`, et rien ne touche à Valmorin.
+Tout s'appelle `essai-…`, et rien ne touche à Valmorin. Les identifiants seront différents chez toi.
 
 - un **orchestrateur** : un programme à qui l'on dit ce que l'on veut, et qui s'occupe des conteneurs ;
 - un **service** : ce qu'on lui demande, par exemple « cette image, en deux exemplaires » ;
@@ -22,6 +22,8 @@ docker node ls --format 'table {{.Status}}\t{{.ManagerStatus}}'
 STATUS    MANAGER STATUS
 Ready     Leader
 ```
+
+(La première commande explique aussi comment ajouter des machines : tu n'en as pas besoin.)
 
 Une seule machine, la tienne, et c'est elle qui commande. En entreprise, il y en aurait plusieurs, et l'orchestrateur
 choisirait où placer chaque conteneur.
