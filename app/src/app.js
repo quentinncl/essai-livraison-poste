@@ -156,7 +156,7 @@ export function createApp({ config, log, db, faults = createFaults(), now = () =
     }
     if (path === '/api/reservations' && method === 'POST') {
       const body = await readJson(req);
-      const carte = String(body.numero_carte ?? '').trim().toLowerCase();
+      const carte = String(body.numero_carte ?? '').trim().toUpperCase();
       const titre = String(body.titre ?? '').trim();
       const siteId = Number(body.site_id);
       if (!/^VAL\d{6}$/.test(carte)) throw new HttpError(400, 'numero_carte : « VAL » suivi de 6 chiffres');
