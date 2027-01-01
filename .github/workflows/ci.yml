@@ -73,8 +73,31 @@ jobs:
             APP_COMMIT=${{ github.sha }}
 
   # La même image, sans la reconstruire : seule une étiquette se déplace, une fois l'accord donné.
-  production:
+  attendre-test:
     needs: publier
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RESULTAT: poste/debout
+    steps:
+      - name: Attendre le résultat du test
+        run: |
+          for essai in $(seq 1 60); do
+            etat=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" \
+              --jq ".statuses[] | select(.context == \"$RESULTAT\") | .state")
+            case "$etat" in
+              success) echo "$RESULTAT : bon. La version peut continuer."; exit 0 ;;
+              failure) echo "::error::$RESULTAT : mauvais. Cette version s'arrête ici."; exit 1 ;;
+            esac
+            sleep 3
+          done
+          echo "::error::Aucun résultat « $RESULTAT » en trois minutes. usine suivre tourne-t-elle sur ton poste ?"
+          exit 1
+
+  production:
+    needs: attendre-test
     runs-on: ubuntu-24.04
     environment: production
     permissions:

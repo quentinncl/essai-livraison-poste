@@ -17,7 +17,7 @@ export async function enService(env) {
   assert(info.State.Running, `Attendu : ${env} en service. Constaté : l'application s'est arrêtée au démarrage. Que dit usine suivre, ou la dernière ligne de docker logs ${nom} ?`);
   const demander = async (chemin) => JSON.parse((await dockerExec(nom, ['node', '-e', READY, chemin])).stdout.trim().split('\n').pop() || '{"error":"aucune réponse"}');
   const pret = await demander('/ready');
-  assert(pret.status === 200, `Attendu : ${env} prêt. Constaté : ${pret.json?.reason ?? pret.error ?? `HTTP ${pret.status}`}. docker logs ${nom}.`);
+  assert(pret.status === 200, `Attendu : une version prête en ${env}. Constaté : ${pret.json?.reason ?? pret.error ?? `HTTP ${pret.status}`}. docker logs ${nom}.`);
   const { version, commit } = (await demander('/version')).json ?? {};
   return { condensat: info.Config.Image.split('@')[1] ?? null, commit, version, reglages: info.Config.Env ?? [] };
 }
