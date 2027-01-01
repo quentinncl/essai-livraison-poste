@@ -1,10 +1,11 @@
-# À chaque pull request, et à chaque changement de my-project : le code s'installe, s'analyse et se teste sur une machine neuve.
+# À chaque pull request, à chaque changement de my-project et à chaque version (étiquette v*) : le code s'installe, s'analyse et se teste sur une machine neuve.
 name: ci
 
 on:
   pull_request:
   push:
     branches: [my-project]
+    tags: ['v*']
 
 # Le pipeline n'a besoin que de lire le dépôt.
 permissions:
