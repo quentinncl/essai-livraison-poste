@@ -47,7 +47,7 @@ export const checks = avecIndice('deploiement', 'accord', [
       const execution = await derniereSurPrincipale();
       assert(execution, 'Attendu : une exécution sur my-project. Constaté : aucune.');
       const accords = await ghApi(`/repos/${await requireFork()}/actions/runs/${execution.id}/approvals`);
-      assert(accords.some((a) => a.state === 'approved' && a.environments.some((e) => e.name === 'production')), `Attendu : ton accord pour la production. Constaté : ${execution.status === 'waiting' ? "la version l'attend" : execution.status === 'completed' ? "aucun accord n'a été demandé. Le job production porte-t-il environment: production ?" : 'le pipeline tourne encore'}.`);
+      assert(accords.some((a) => a.state === 'approved' && a.environments.some((e) => e.name === 'production')), `Attendu : ton accord pour la production. Constaté : ${execution.status === 'waiting' ? "la version l'attend, dans l'onglet Actions." : execution.status === 'completed' ? "aucun accord n'a été demandé. Le job production porte-t-il environment: production ?" : 'le pipeline tourne encore.'}`);
     }
   }),
   distant({

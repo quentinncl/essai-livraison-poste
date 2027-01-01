@@ -33,6 +33,12 @@
       "labs": [
         "deploiement"
       ]
+    },
+    {
+      "title": "J3",
+      "labs": [
+        "garde-fou"
+      ]
     }
   ]
 }

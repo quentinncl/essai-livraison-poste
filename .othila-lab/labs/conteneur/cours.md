@@ -1,6 +1,6 @@
 # Cours à pratiquer : le conteneur
 
-**15 minutes, avant la première étape du lab `conteneur`.** Coupe ton terminal en deux : le cours d'un côté, tes commandes de
+**18 minutes, avant la première étape du lab `conteneur`.** Coupe ton terminal en deux : le cours d'un côté, tes commandes de
 l'autre.
 
 Tape les commandes une par une et compare avec ce qui est écrit dessous. Les identifiants et les dates seront différents
@@ -83,7 +83,35 @@ Ada
 `-e` donne un réglage au moment du lancement. La même image peut donc servir avec des réglages différents. Pour en donner
 beaucoup, on les range dans un fichier, une ligne par réglage, et on utilise `--env-file`.
 
-## 5. Fabriquer sa propre image
+## 5. Les faire se parler
+
+Un conteneur est isolé, des autres conteneurs aussi. Pour qu'ils se parlent, on leur crée un réseau :
+
+```bash
+docker network create essai-reseau
+docker run -d --name essai-serveur --network essai-reseau nginx:1.30.8-alpine
+docker run --rm --network essai-reseau nginx:1.30.8-alpine wget -qO- http://essai-serveur | grep title
+```
+
+```text
+<title>Welcome to nginx!</title>
+```
+
+Le second conteneur a trouvé le premier par son nom, `essai-serveur`. Et il n'y a aucun `-p` : ce passage-là ne sert qu'à ton
+poste. Entre eux, les conteneurs d'un même réseau n'en ont pas besoin.
+
+Un conteneur déjà lancé peut rejoindre un réseau, sans être recréé :
+
+```bash
+docker network connect essai-reseau essai-page
+docker run --rm --network essai-reseau nginx:1.30.8-alpine wget -qO- http://essai-page | grep title
+```
+
+```text
+<title>Welcome to nginx!</title>
+```
+
+## 6. Fabriquer sa propre image
 
 ```bash
 mkdir ~/essai-image
@@ -132,10 +160,11 @@ le dossier où tu es.
 
 **À toi (2).** À chaque lancement il y a deux dates. Laquelle ne change pas d'un lancement à l'autre, et pourquoi ?
 
-## 6. Ranger
+## 7. Ranger
 
 ```bash
-docker rm -f essai-page essai-page-2
+docker rm -f essai-page essai-page-2 essai-serveur
+docker network rm essai-reseau
 docker rmi essai-image:1.0
 cd -
 rm -r ~/essai-image
@@ -152,6 +181,7 @@ rm -r ~/essai-image
 | voir ceux qui tournent | `docker ps` |
 | lire ce qu'il raconte | `docker logs <nom>` |
 | lancer une commande dedans | `docker exec <nom> <commande>` |
+| créer un réseau | `docker network create <nom>`, puis `--network <nom>` au lancement |
 | fabriquer une image | `docker build -t <nom>:<numéro> <dossier>` |
 | arrêter et supprimer | `docker rm -f <nom>` |
 

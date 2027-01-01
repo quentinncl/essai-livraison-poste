@@ -13,10 +13,10 @@ app/src/app.js, dans un commit à part. Pousse ta branche sur GitHub.
 À expliquer (npx lab submit) : pourquoi plusieurs commits plutôt qu'un seul ?`;
 
 export const prediction = {
-  promptId: 'cicd-revue-commits-pousse',
-  question: 'Tu as commité, mais pas poussé. Ton équipe voit-elle ton travail sur GitHub ?',
-  choices: ['oui', 'non'],
-  expected: 'non'
+  promptId: 'cicd-revue-commits-combien',
+  question: 'Tu fais trois commits, puis un seul git push. Combien de commits verra ton équipe sur GitHub ?',
+  choices: ['un seul, qui réunit tout', 'trois', 'aucun'],
+  expected: 'trois'
 };
 
 const NOM = 'Les Grands Tilleuls';

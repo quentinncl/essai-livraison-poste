@@ -1,0 +1,18 @@
+# Camille : à chaque changement de my-project, une annonce pour les six médiathèques. Elle s'affiche dans l'onglet Actions.
+name: annonce
+
+on:
+  push:
+    branches: [my-project]
+
+permissions: write-all
+
+jobs:
+  annoncer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@main
+      - name: Annoncer la nouveauté
+        run: |
+          echo "## Du nouveau à Valmorin" | tee -a "$GITHUB_STEP_SUMMARY"
+          git log -1 --format='%s' | tee -a "$GITHUB_STEP_SUMMARY"

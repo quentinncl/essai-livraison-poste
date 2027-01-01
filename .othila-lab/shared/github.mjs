@@ -38,18 +38,50 @@ export async function derniereSurMonCommit() {
   return { sha, execution: (await executions({ head_sha: sha }))[0] };
 }
 
-// Le journal complet d'une exécution : celui de tous ses jobs, l'un après l'autre.
-export async function journal(execution) {
+export async function jobsDe(execution) {
+  return (await ghApi(`/repos/${await requireFork()}/actions/runs/${execution.id}/jobs?per_page=50`)).jobs;
+}
+
+// Le journal de chaque job d'une exécution : [{ job, texte }].
+export async function journaux(execution) {
   const repo = await requireFork();
-  const { jobs } = await ghApi(`/repos/${repo}/actions/runs/${execution.id}/jobs`);
-  const textes = [];
-  for (const job of jobs) {
+  return Promise.all((await jobsDe(execution)).map(async (job) => {
     const r = await run('gh', ['api', `/repos/${repo}/actions/jobs/${job.id}/logs`], { timeout: 20000 });
     if (/auth login|not logged/i.test(r.stderr)) throw new Error(GH_ABSENT);
     if (r.code !== 0 && /timeout|could not resolve/i.test(r.stderr)) throw new Error(HORS_LIGNE);
-    textes.push(r.stdout);
-  }
-  return textes.join('\n');
+    return { job, texte: r.stdout };
+  }));
+}
+
+// Le journal complet d'une exécution : celui de tous ses jobs, l'un après l'autre.
+export const journal = async (execution) => (await journaux(execution)).map(({ texte }) => texte).join('\n');
+
+// Les versions arrivées en production, de la plus récente à la plus ancienne : { sha, le }. GitHub note chaque demande ; ne
+// comptent que celles qui ont abouti.
+export async function misesEnProduction() {
+  const repo = await requireFork();
+  const demandes = await ghApi(`/repos/${repo}/deployments?environment=production&per_page=25`);
+  const abouties = await Promise.all(demandes.map(async ({ id, sha, created_at: le }) => {
+    const etats = await ghApi(`/repos/${repo}/deployments/${id}/statuses`);
+    return etats.some((e) => e.state === 'success') ? { sha, le: new Date(le) } : null;
+  }));
+  return abouties.filter(Boolean);
+}
+
+// Ce que « usine suivre » a écrit sur un commit : { debout, prete }, chacun { etat, le } ou absent.
+export async function resultatsDuPoste(sha) {
+  const { statuses } = await ghApi(`/repos/${await requireFork()}/commits/${sha}/status`);
+  const lire = (nom) => {
+    const s = statuses.find((x) => x.context === `poste/${nom}`);
+    return s && { etat: s.state, le: new Date(s.created_at) };
+  };
+  return { debout: lire('debout'), prete: lire('prete') };
+}
+
+// Le dernier commit de la branche principale, sur GitHub, avec le travail de Camille récupéré pour git log.
+export async function teteDePrincipale() {
+  await git('fetch', '-q', 'origin', PRINCIPALE);
+  return (await ghApi(`/repos/${await requireFork()}/branches/${PRINCIPALE}`)).commit.sha;
 }
 
 // Ce que le journal dit des tests de l'application : { passes, echecs }, ou null s'il n'en parle pas.

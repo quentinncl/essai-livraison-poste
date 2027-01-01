@@ -6,6 +6,7 @@ chaîne pour la livrer : chacun lance l'application sur son poste, à sa façon.
 chemin complet, du commit à la production, un maillon après l'autre.
 
 Ce premier lab vérifie ton poste, crée ton dépôt et lance l'application une première fois, à la main. Il rapporte peu.
+Commence par la page de cours (5 minutes) : elle montre aussi comment se servir des suivantes.
 Le fork vient avant toute autre commande lab : le dépôt du cours devient upstream, le tien devient origin.`;
 export const objectives = [
   'vérifier son poste avec usine doctor',

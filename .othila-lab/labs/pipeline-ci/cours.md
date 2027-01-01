@@ -1,6 +1,6 @@
 # Cours à pratiquer : le pipeline
 
-**10 minutes, avant la première étape du lab `pipeline-ci`.** Coupe ton terminal en deux : le cours d'un côté, tes commandes de
+**13 minutes, avant la première étape du lab `pipeline-ci`.** Coupe ton terminal en deux : le cours d'un côté, tes commandes de
 l'autre.
 
 Tu vas écrire un tout petit pipeline, qui dit bonjour, dans une branche à part. Il ne touche pas à l'application, et tu
@@ -105,7 +105,7 @@ C'est tout ce que regarde le pipeline. Dans `essai.yml`, ajoute cette commande e
       - run: date
 ```
 
-**À toi.** Avant de pousser : l'étape `date` va-t-elle tourner quand même ?
+**À toi (1).** Avant de pousser : l'étape `date` va-t-elle tourner quand même ?
 
 ```bash
 git commit -am "Essai : une étape qui échoue"
@@ -149,7 +149,30 @@ bonjour   Run node --version   v24.22.3
 `@v7` est la version de l'action. On la fixe toujours : sans elle, ton pipeline pourrait changer d'un jour à l'autre sans que
 tu aies touché à rien.
 
-## 6. Ranger
+## 6. La même idée, ailleurs
+
+Ce que tu viens d'apprendre ne dépend pas de GitHub. Voici un pipeline pour **GitLab**, un service concurrent. Lis-le sans
+rien taper :
+
+```yaml title=".gitlab-ci.yml"
+tests:
+  image: node:24
+  script:
+    - npm ci
+    - npm test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+Une « merge request », chez GitLab, c'est une pull request.
+
+**À toi (2).** Où est-il écrit quand ce pipeline se lance ? Sur quoi il tourne ? Ce qu'il fait ?
+
+Chaque outil a ses mots, mais ils répondent tous aux mêmes questions : **quand, sur quoi, quelles étapes, et qu'est-ce qui en
+sort.** C'est elles qu'il faut chercher d'abord, devant un pipeline que tu n'as jamais vu.
+
+## 7. Ranger
 
 ```bash
 git switch my-project
@@ -172,7 +195,9 @@ Le fichier `essai.yml` ne vivait que dans cette branche : il part avec elle.
 
 Dans le lab, le pipeline ne dit plus bonjour : il vérifie l'application. Ta première étape : `npx lab show`.
 
-## Réponse
+## Réponses
 
-Non. Une étape qui échoue arrête le job : les suivantes sont sautées, et toute l'exécution est rouge. C'est ce qu'on veut :
-inutile de continuer si quelque chose est déjà cassé.
+1. Non. Une étape qui échoue arrête le job : les suivantes sont sautées, et toute l'exécution est rouge. C'est ce qu'on veut :
+   inutile de continuer si quelque chose est déjà cassé.
+2. Quand : `rules`, sur une merge request ou sur la branche principale. Sur quoi : `image`, un conteneur Node.js 24. Ce qu'il
+   fait : `script`, installer puis tester. Le code, lui, est récupéré sans qu'on le demande.

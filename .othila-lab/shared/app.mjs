@@ -69,6 +69,8 @@ server.listen(0, '127.0.0.1', async () => {
   process.exit(0);
 });`;
   const r = await run('node', ['--input-type=module', '-e', script, chemin, ...(corps ? [JSON.stringify(corps)] : [])], { cwd: `${ROOT}app`, timeout: 10000 });
+  const manque = /Cannot find (?:package|module) '([^'./][^']*)'/.exec(r.stderr)?.[1];
+  assert(!manque, `Attendu : le code de app/ démarre. Constaté : il manque le paquet « ${manque} ». Lance npm ci dans app/.`);
   assert(r.code === 0, `Attendu : le code de app/ démarre. Constaté : ${r.stderr.split('\n').find((l) => /Error/.test(l)) ?? 'une erreur'}. Relis ta dernière modification : git diff.`);
   return JSON.parse(r.stdout);
 }

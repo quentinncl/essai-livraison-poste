@@ -1,6 +1,6 @@
-# Cours à pratiquer : commits et branches
+# Cours à pratiquer : commits, branches et partage
 
-**10 minutes, avant la première étape du lab `revue`.** Coupe ton terminal en deux : le cours d'un côté, tes commandes de
+**18 minutes, avant la première étape du lab `revue`.** Coupe ton terminal en deux : le cours d'un côté, tes commandes de
 l'autre.
 
 Tu vas travailler dans un dépôt d'essai, à part : une recette de crêpes. Rien ne touche au projet de Valmorin, et tout
@@ -149,11 +149,103 @@ cat recette.txt courses.txt
 Tu étais dans `main` : c'est elle qui a reçu le travail de `chocolat`. Git a ajouté un commit qui relie les deux, et les
 deux changements sont là. Vérifie-le avec `git log --oneline --graph`.
 
-## 6. Ranger
+## 6. Partager avec les autres
+
+Jusqu'ici, tout est resté sur ton poste. Joue maintenant deux personnes : fabrique un faux GitHub dans un dossier, et envoies-y
+ta recette.
 
 ```bash
-cd -
-rm -rf ~/essai-git
+git init -q --bare ~/essai-github.git
+git remote add origin ~/essai-github.git
+git push -q -u origin main
+```
+
+Camille, sur un autre poste, récupère le projet, ajoute du sel et l'envoie à son tour :
+
+```bash
+git clone -q ~/essai-github.git ~/essai-camille
+cd ~/essai-camille
+echo "1 pincée de sel" >> recette.txt
+git commit -qam "Ajoute le sel"
+git push -q
+```
+
+Reviens chez toi, et regarde ta recette avant et après être allé chercher son travail :
+
+```bash
+cd ~/essai-git
+tail -n 1 recette.txt
+git pull -q
+tail -n 1 recette.txt
+```
+
+```text
+100 g de chocolat
+1 pincée de sel
+```
+
+Voilà le cycle complet, celui de tous les jours :
+
+```text
+  git add ──> git commit ──> git push ──>  GitHub  ──> git pull
+  choisir     enregistrer    envoyer                   récupérer
+          chez toi                          chez les autres
+```
+
+Dans une équipe, on n'envoie pas directement son travail dans la branche principale. On pousse **sa branche**, puis on ouvre une
+**pull request** : une page sur GitHub qui dit « voici ce que je propose ». Les autres lisent, commentent, et on fusionne quand
+tout le monde est d'accord.
+
+## 7. Lire le résultat d'un test
+
+Un test est un petit programme qui utilise ton code et compare ce qu'il obtient à ce qu'il attendait.
+
+```bash
+code essai.test.mjs
+```
+
+```js title="essai.test.mjs"
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const crepes = (personnes) => personnes * 3;
+
+test('trois crêpes par personne', () => {
+  assert.equal(crepes(4), 12);
+});
+```
+
+```bash
+node --test essai.test.mjs | grep -E '✔|✖|pass|fail'
+```
+
+```text
+✔ trois crêpes par personne (0.383792ms)
+ℹ pass 1
+ℹ fail 0
+```
+
+Quelqu'un passe par là et change le calcul. Relance, et cherche les deux lignes qui comptent :
+
+```bash
+sed -i 's/personnes \* 3/personnes * 2/' essai.test.mjs
+node --test essai.test.mjs | grep -E '✖|actual:|expected:' | tail -n 3
+```
+
+```text
+✖ trois crêpes par personne (1.021ms)
+    actual: 8,
+    expected: 12,
+```
+
+`expected` est ce que le test attendait, `actual` ce que le code a donné. Le test ne dit pas où est l'erreur : il dit **ce qui
+n'est plus vrai**. À toi de remonter jusqu'au calcul.
+
+## 8. Ranger
+
+```bash
+cd ~
+rm -rf ~/essai-git ~/essai-github.git ~/essai-camille
 ```
 
 ## À garder sous les yeux
@@ -168,8 +260,10 @@ rm -rf ~/essai-git
 | changer de branche | `git switch <branche>` |
 | voir ce qu'une branche apporte | `git log --oneline <arrivée>..<branche>` |
 | faire entrer une autre branche dans la mienne | `git merge <branche>` |
+| envoyer ma branche sur GitHub | `git push`, et `git push -u origin <branche>` la première fois |
+| récupérer le travail des autres | `git pull` |
 
-Ici, tu étais seul, et les deux branches ne touchaient pas au même fichier. Dans le lab, tu as un collègue. Ta première
+Ici, chacun travaillait sur ses propres lignes. Dans le lab, ce sera moins simple. Ta première
 étape : `npx lab show`.
 
 ## Réponse

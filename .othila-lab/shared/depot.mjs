@@ -10,7 +10,11 @@ export const COLLEGUE = 'camille.roy@valmorin.example'; // signe les commits de 
 export const SUJETS = {
   tilleuls: 'Déplace Les Tilleuls à Saint-Aubin-sur-Morin',
   cartes: 'Accepte les numéros de carte en minuscules',
-  duree: 'Rend réglable la durée de mise de côté'
+  duree: 'Rend réglable la durée de mise de côté',
+  chiffre: 'Chiffre les échanges avec la base',
+  annonce: 'Annonce chaque nouveauté aux médiathèques',
+  dates: 'Donne la date de retrait en toutes lettres',
+  parcours: "Teste le parcours d'un habitant dans chaque médiathèque"
 };
 
 export async function git(...args) {
