@@ -60,7 +60,7 @@ function sameToken(given, expected) {
 
 function addDays(date, days) {
   const d = new Date(date);
-  d.setUTCDate(d.getUTCDate() + days - 1);
+  d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
