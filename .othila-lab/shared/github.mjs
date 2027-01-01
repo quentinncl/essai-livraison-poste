@@ -21,6 +21,7 @@ export async function executions(filtre = {}, workflow = WORKFLOW) {
 // L'exécution est finie et réussie ; sinon, un message qui dit où elle en est.
 export function exigerVert(execution, quoi) {
   assert(execution, `Attendu : une exécution pour ${quoi}. Constaté : aucune. As-tu poussé ? Que montre l'onglet Actions ?`);
+  assert(execution.status !== 'waiting', `Attendu : une exécution terminée pour ${quoi}. Constaté : elle attend ton accord, dans l'onglet Actions.`);
   assert(execution.status === 'completed', `Attendu : une exécution terminée pour ${quoi}. Constaté : encore en cours. gh run watch, puis relance le check.`);
   const relances = execution.run_attempt > 1 ? ` Tu l'as relancée ${execution.run_attempt - 1} fois, avec le même résultat.` : '';
   assert(execution.conclusion === 'success', `Attendu : une exécution réussie pour ${quoi}. Constaté : ${execution.conclusion === 'failure' ? 'un échec' : execution.conclusion}.${relances} Quelle est la première ligne rouge du journal ? gh run view ${execution.id} --log-failed`);

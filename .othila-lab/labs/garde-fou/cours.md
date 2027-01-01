@@ -121,7 +121,15 @@ gh run list --branch essai-cuisine
 ```
 
 Les deux exécutions sont là. GitHub garde chacune avec son commit et ses jobs, et il sait en relancer un seul. Quand tout est
-vert, ouvre la **première** (`gh run view`, et choisis-la) : chaque job y est suivi de son numéro, `ID`. Relance `servir` :
+vert, ouvre la **première** (`gh run view`, et choisis-la) :
+
+```text
+JOBS
+✓ cuisiner in 3s (ID 164765654544)
+✓ servir in 3s (ID 164765692940)
+```
+
+Chaque job y est suivi de son numéro, `ID`. Relance seulement `servir` :
 
 ```bash
 gh run rerun --job <numéro du job servir>

@@ -12,7 +12,7 @@ export const instructions = `Camille a ajouté des tests utiles : le parcours d'
   git pull
 Depuis, chacun attend son pipeline plus longtemps, et commence à fusionner sans attendre.
 
-1. Quand ce pipeline est vert, mesure-le, et garde les chiffres dans ton projet :
+1. Quand les tests sont verts, mesure ce pipeline, et garde les chiffres dans ton projet :
      usine mesurer > MESURES.md
    Trouve l'étape la plus lente, puis ce qui lui prend ce temps. Ne change rien avant de le savoir.
 2. Rends-la plus rapide, sur une branche, sans retirer une seule vérification : les mêmes tests, l'analyse et le scan.
@@ -43,12 +43,15 @@ async function verifications(execution) {
   };
 }
 
+// Une exécution dont les vérifications sont passées : verte, ou arrêtée à la porte de la production, où elle attend l'accord.
+const exigerVerifiee = (execution, quoi) => (execution?.status === 'waiting' ? execution : exigerVert(execution, quoi));
+
 async function avantApres() {
   await teteDePrincipale();
   const camille = await commitDuCollegue('FETCH_HEAD', SUJETS.parcours);
   assert(camille, 'Attendu : les tests de Camille dans my-project. Constaté : absents. Lance usine collegue parcours.');
-  const avant = exigerVert((await executions({ head_sha: camille, event: 'push' }))[0], 'les tests de Camille');
-  const apres = exigerVert(await derniereSurPrincipale(), 'my-project');
+  const avant = exigerVerifiee((await executions({ head_sha: camille, event: 'push' }))[0], 'les tests de Camille');
+  const apres = exigerVerifiee(await derniereSurPrincipale(), 'my-project');
   assert(apres.head_sha !== camille, "Attendu : ton changement fusionné après celui de Camille. Constaté : rien de nouveau dans my-project.");
   return { avant: await verifications(avant), apres: await verifications(apres) };
 }
