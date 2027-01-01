@@ -80,7 +80,7 @@ export const checks = avecIndice('securite', 'secret', [
       assert(existsSync(`${ROOT}${SECRET}`), `Attendu : ${SECRET} sur ton poste. Constaté : absent.`);
       const nouveau = reglagesDe('production.secret').DB_PASSWORD;
       assert(nouveau, `Attendu : DB_PASSWORD dans ${SECRET}. Constaté : absent.`);
-      const { out } = await git('log', '--all', '--oneline', '-S', nouveau);
+      const { out } = await git('log', '--all', '--oneline', '-S', nouveau, '--', '.', ':(exclude).othila-lab');
       assert(!out, `Attendu : le nouveau mot de passe absent de l'historique. Constaté : commit ${out.split(' ')[0]}. Celui-là aussi est perdu : il en faut un autre.`);
     }
   })
@@ -89,7 +89,7 @@ export const checks = avecIndice('securite', 'secret', [
 export const hints = [
   "L'ancien mot de passe ouvre-t-il encore la base ? Tant que oui, où qu'il soit écrit, qu'est-ce qu'il vaut ?",
   'Changer un fichier ne change pas la base. Trois endroits à traiter : la base, le poste (un fichier ignoré), le dépôt (plus rien).',
-  "docker exec valmorin-production-db psql -U reservations -c \"ALTER ROLE reservations PASSWORD 'lab-soleil-42'\" ; echo 'environnements/*.secret.env' >> .gitignore ; echo 'DB_PASSWORD=lab-soleil-42' > environnements/production.secret.env ; efface la ligne DB_PASSWORD de production.env ; branche, commit, pull request, fusion."
+  "docker exec valmorin-production-db psql -U reservations -c \"ALTER ROLE reservations PASSWORD '<nouveau>'\" ; echo 'environnements/*.secret.env' >> .gitignore ; echo 'DB_PASSWORD=<nouveau>' > environnements/production.secret.env ; efface la ligne DB_PASSWORD de production.env ; branche, commit, pull request, fusion."
 ];
 
 export const points = 125;
