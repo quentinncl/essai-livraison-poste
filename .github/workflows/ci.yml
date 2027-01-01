@@ -71,3 +71,22 @@ jobs:
           build-args: |
             APP_VERSION=${{ steps.nom.outputs.version }}
             APP_COMMIT=${{ github.sha }}
+
+  # La même image, sans la reconstruire : seule une étiquette se déplace, une fois l'accord donné.
+  production:
+    needs: publier
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - name: Connexion au registre
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Désigner cette image pour la production
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker buildx imagetools create --prefer-index=false -t "$image:production" "$image:$GITHUB_SHA"
