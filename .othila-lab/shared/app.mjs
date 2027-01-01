@@ -1,7 +1,7 @@
 // L'application vue d'un check : on l'interroge depuis son propre conteneur, par le port où elle écoute. Ça marche à
 // toutes les étapes, réseau commun ou pas, depuis le devcontainer comme depuis le poste.
 import { assert } from '@othila-academy/lab';
-import { attendre } from './attendre.mjs';
+import { pause } from './attendre.mjs';
 import { dockerExec, inspect, requireDocker } from './docker.mjs';
 import { ROOT, run } from './run.mjs';
 
@@ -37,16 +37,23 @@ export async function ask(path, { method = 'GET', body } = {}) {
   return answer;
 }
 
-// L'application est prête : elle répond, et sa base aussi. On lui laisse quelques secondes après un démarrage.
-export async function requireReady() {
+// L'application est prête : elle répond, et sa base aussi. Un démarrage prend quelques secondes ; un réglage absent ou un
+// nom introuvable ne s'arrangera pas tout seul : on le dit aussitôt.
+const DEMARRAGE = /refusée par l'hôte|ne répond pas|injoignable/;
+export async function requireReady({ delai = 8 } = {}) {
   await requireContainer(APP);
-  return attendre(async () => (await ask('/ready')).status === 200, {
-    delai: 8, pas: 1, attendu: "une application prête (/ready)",
-    constat: async () => {
-      const r = await ask('/ready');
-      return r.json?.reason ? `« ${r.json.reason} ». Les deux conteneurs sont-ils sur le même réseau, avec les bons réglages ?` : `aucune réponse (${r.error ?? r.status})`;
+  const fin = Date.now() + delai * 1000;
+  for (;;) {
+    const r = await ask('/ready');
+    if (r.status === 200) return;
+    const raison = r.json?.reason;
+    if (Date.now() >= fin || (raison && !DEMARRAGE.test(raison))) {
+      throw new Error(raison
+        ? `Attendu : une application prête. Constaté : /ready répond « ${raison} ». A-t-elle ses réglages, et est-elle sur le même réseau que sa base ?`
+        : `Attendu : une application prête. Constaté : aucune réponse sur /ready (${r.error ?? `HTTP ${r.status}`}). Que disent ses logs ?`);
     }
-  });
+    await pause(1000);
+  }
 }
 
 // La phrase d'accueil que rend le code de app/, tel qu'il est sur le disque : on le lance à part, sans base ni image.

@@ -6,7 +6,7 @@ export const avecIndice = (lab, step, checks) =>
       try {
         return await check.run(ctx);
       } catch (error) {
-        if (!/npx lab hint/.test(error.message)) error.message = `${error.message} Bloqué ? npx lab hint ${lab} ${step}`;
+        if (!/npx lab hint/.test(error.message)) error.message = `${error.message.replace(/([^.?!])$/, '$1.')} Bloqué ? npx lab hint ${lab} ${step}`;
         throw error;
       }
     }
