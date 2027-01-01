@@ -2,6 +2,8 @@
 
 import http from 'node:http';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
+import moment from 'moment';
+import 'moment/locale/fr.js';
 import { createFaults, freezeProcess } from './faults.js';
 import { createMetrics } from './metrics.js';
 
@@ -170,7 +172,9 @@ export function createApp({ config, log, db, faults = createFaults(), now = () =
         ),
       );
       log.info('Réservation enregistrée', { event: 'reservation_created', request_id: ctx.id, reservation_id: rows[0].id, site_id: siteId });
-      return send(res, 201, rows[0]);
+      // Pour l'écran d'accueil des médiathèques : « mardi 12 janvier ».
+      const retrait = moment(addDays(now(), config.holdDays)).locale('fr').format('dddd D MMMM');
+      return send(res, 201, { ...rows[0], retrait });
     }
 
     if (ROUTES.has(path)) throw new HttpError(405, 'méthode non autorisée');

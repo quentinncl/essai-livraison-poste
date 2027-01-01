@@ -15,6 +15,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "moment": "2.29.1",
     "pg": "8.23.1"
   },
   "devDependencies": {
