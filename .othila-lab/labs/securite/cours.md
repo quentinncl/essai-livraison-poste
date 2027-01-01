@@ -114,6 +114,9 @@ fix available via `npm audit fix`
 node_modules/minimist
 
 1 critical severity vulnerability
+
+To address all issues, run:
+  npm audit fix
 1
 ```
 

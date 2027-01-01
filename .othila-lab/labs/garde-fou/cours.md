@@ -40,7 +40,7 @@ code attendre.sh
 
 ```sh title="attendre.sh"
 for essai in $(seq 1 20); do
-  if docker exec essai-four wget -q -O /dev/null http://localhost 2>/dev/null; then
+  if docker exec essai-four wget -q -O /dev/null http://127.0.0.1 2>/dev/null; then
     echo "chaud, à l'essai $essai"
     exit 0
   fi
