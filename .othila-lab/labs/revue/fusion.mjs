@@ -1,8 +1,7 @@
 import { assert } from '@othila-academy/lab';
-import { commitDuCollegue, git, PRINCIPALE, pullRequest } from '../../shared/depot.mjs';
+import { commitDuCollegue, exigerTestsVerts, git, PRINCIPALE, pullRequest } from '../../shared/depot.mjs';
 import { distant, ghApi, requireFork } from '../../shared/distant.mjs';
 import { avecIndice } from '../../shared/indice.mjs';
-import { ROOT, run } from '../../shared/run.mjs';
 
 export const title = 'Vérifier, puis fusionner';
 export const explain = "La page s'affichait. Qu'est-ce qui était cassé, et à quelle étape du cycle s'en serait-on aperçu sans les tests ?";
@@ -27,15 +26,7 @@ export const checks = avecIndice('revue', 'fusion', [
     label: 'tous les tests passent, avec le travail de Camille, et aucun test n’a été modifié',
     run: async () => {
       assert(await commitDuCollegue(), `Attendu : le travail de Camille dans ta branche. Constaté : absent. C'est l'étape conflit.`);
-      assert((await git('diff', '--quiet', 'base', '--', 'app/test')).ok, "Attendu : les tests d'origine. Constaté : app/test a changé. git checkout base -- app/test les remet.");
-      const r = await run('node', ['--test', '--test-reporter=tap', 'test/**/*.test.js'], { cwd: `${ROOT}app`, timeout: 60000 });
-      const sortie = `${r.stdout}\n${r.stderr}`;
-      const manque = /Cannot find package '([^']+)'/.exec(sortie)?.[1];
-      assert(!manque, `Attendu : tous les tests passent. Constaté : il manque le paquet « ${manque} ». Lance npm ci dans app/.`);
-      const rates = Number(/^# fail (\d+)/m.exec(sortie)?.[1] ?? (r.code === 0 ? 0 : 1));
-      const attendu = /^\s*expected: '?([^'\n]+)'?/m.exec(sortie)?.[1];
-      const obtenu = /^\s*actual: '?([^'\n]+)'?/m.exec(sortie)?.[1];
-      assert(rates === 0 && r.code === 0, `Attendu : tous les tests passent. Constaté : ${rates} échec(s)${attendu ? `, attendu ${attendu}, obtenu ${obtenu}` : ''}. Quelle fonction calcule cette valeur ?`);
+      await exigerTestsVerts('base');
     }
   },
   distant({

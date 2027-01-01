@@ -20,6 +20,12 @@
       "labs": [
         "revue"
       ]
+    },
+    {
+      "title": "J2 matin",
+      "labs": [
+        "pipeline-ci"
+      ]
     }
   ]
 }

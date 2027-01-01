@@ -1,5 +1,5 @@
 import { assert } from '@othila-academy/lab';
-import { ask } from '../../shared/app.mjs';
+import { ask, sitesDuCode } from '../../shared/app.mjs';
 import { BRANCHE, commitDuCollegue, PRINCIPALE } from '../../shared/depot.mjs';
 import { avecIndice } from '../../shared/indice.mjs';
 
@@ -29,11 +29,11 @@ export const checks = avecIndice('revue', 'conflit', [
       const r = await ask('/api/sites');
       const site = r.json?.find?.((s) => s.id === 2);
       assert(site, `Attendu : la liste des médiathèques. Constaté : ${r.error ?? `HTTP ${r.status}`}. Que disent les logs du conteneur ?`);
-      const nom = site.nom === NOM;
-      const ville = site.ville === VILLE;
-      if (nom && ville) return;
-      const constat = nom ? 'le nouveau nom est là, pas la ville' : ville ? 'la nouvelle ville est là, pas le nom' : `« ${site.nom}, ${site.ville} »`;
-      throw new Error(`Attendu : les deux changements. Constaté : ${constat}. ${nom || ville ? "Qu'avait écrit l'autre ?" : "L'image date-t-elle d'avant ta correction ?"}`);
+      if (site.nom === NOM && site.ville === VILLE) return;
+      const code = (await sitesDuCode()).find((s) => s.id === 2);
+      assert(code?.nom !== NOM || code?.ville !== VILLE, `Attendu : les deux changements dans l'application. Constaté : « ${site.nom}, ${site.ville} », alors que ton code est bon. De quand date l'image de ce conteneur ?`);
+      const constat = code?.nom === NOM ? 'le nouveau nom est là, pas la ville' : code?.ville === VILLE ? 'la nouvelle ville est là, pas le nom' : `« ${code?.nom}, ${code?.ville} »`;
+      throw new Error(`Attendu : les deux changements dans app/src/app.js. Constaté : ${constat}. Que voulait faire chacun de vous deux sur cette ligne ?`);
     }
   },
   {

@@ -56,18 +56,23 @@ export async function requireReady({ delai = 8 } = {}) {
   }
 }
 
-// La phrase d'accueil que rend le code de app/, tel qu'il est sur le disque : on le lance à part, sans base ni image.
-export async function phraseDuCode() {
+// Ce que rend le code de app/, tel qu'il est sur le disque : on le lance à part, sans base ni image.
+async function duCode(chemin, corps) {
   const script = `import { createApp } from './src/app.js';
 const rien = () => {};
 const log = { debug: rien, info: rien, warn: rien, error: rien, fatal: rien };
-const { server } = createApp({ config: { service: 'reservations', version: '0', commit: '0', holdDays: 7, faultToken: '', shutdownDelayMs: 0 }, log, db: { check: async () => ({ ok: false, reason: '' }), query: rien, close: rien } });
+const { server } = createApp({ config: { service: 'reservations', version: '0', commit: '0', holdDays: 7, faultToken: '', shutdownDelayMs: 0 }, log, db: { check: async () => ({ ok: false, reason: '' }), query: async (texte, [carte, titre, site]) => ({ rows: [{ id: 1, numero_carte: carte, titre, site_id: site }] }), close: rien } });
 server.listen(0, '127.0.0.1', async () => {
-  const r = await fetch('http://127.0.0.1:' + server.address().port + '/');
-  console.log(JSON.stringify(await r.json()));
+  const corps = process.argv[2];
+  const r = await fetch('http://127.0.0.1:' + server.address().port + process.argv[1], corps ? { method: 'POST', body: corps } : {});
+  console.log(JSON.stringify({ status: r.status, json: await r.json() }));
   process.exit(0);
 });`;
-  const r = await run('node', ['--input-type=module', '-e', script], { cwd: `${ROOT}app`, timeout: 10000 });
-  assert(r.code === 0, `Attendu : le code de app/ démarre. Constaté : ${r.stderr.split('\n').find((l) => /Error/.test(l)) ?? 'une erreur'}. Relis ta dernière modification.`);
-  return JSON.parse(r.stdout).description;
+  const r = await run('node', ['--input-type=module', '-e', script, chemin, ...(corps ? [JSON.stringify(corps)] : [])], { cwd: `${ROOT}app`, timeout: 10000 });
+  assert(r.code === 0, `Attendu : le code de app/ démarre. Constaté : ${r.stderr.split('\n').find((l) => /Error/.test(l)) ?? 'une erreur'}. Relis ta dernière modification : git diff.`);
+  return JSON.parse(r.stdout);
 }
+export const phraseDuCode = async () => (await duCode('/')).json.description;
+export const sitesDuCode = async () => (await duCode('/api/sites')).json;
+// Une réservation avec ce numéro de carte : { status, json }.
+export const reserverAvecLeCode = (carte) => duCode('/api/reservations', { numero_carte: carte, titre: 'Essai du check', site_id: 1 });

@@ -1,0 +1,57 @@
+// Pipeline de l'équipe « cantine scolaire » : inscriptions des élèves, application en Python.
+pipeline {
+    agent { docker { image 'python:3.14-slim' } }
+
+    triggers {
+        pollSCM('H/5 * * * *')   // regarde toutes les cinq minutes si le dépôt a changé
+        cron('H 2 * * *')        // et chaque nuit, vers 2 h
+    }
+
+    options {
+        timeout(time: 15, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+    }
+
+    stages {
+        stage('Préparer') {
+            steps {
+                sh 'python -m venv .venv'
+                sh '.venv/bin/pip install --requirement requirements.txt'
+            }
+        }
+        stage('Vérifier') {
+            parallel {
+                stage('Tests') {
+                    steps {
+                        sh '.venv/bin/pytest --junitxml=rapport.xml'
+                    }
+                }
+                stage('Analyse') {
+                    steps {
+                        sh '.venv/bin/ruff check .'
+                    }
+                }
+            }
+        }
+        stage('Emballer') {
+            when { branch 'main' }
+            steps {
+                sh '.venv/bin/python -m build --wheel --outdir dist'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit 'rapport.xml'
+        }
+        success {
+            archiveArtifacts artifacts: 'dist/*.whl', allowEmptyArchive: true
+        }
+        failure {
+            mail to: 'equipe-cantine@valmorin.example',
+                 subject: "Échec : ${env.JOB_NAME} n° ${env.BUILD_NUMBER}",
+                 body: "Le journal : ${env.BUILD_URL}"
+        }
+    }
+}

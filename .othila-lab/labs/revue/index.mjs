@@ -17,8 +17,3 @@ export const objectives = [
   'régler un conflit en gardant ce que chacun a voulu faire',
   'vérifier avant de fusionner, avec des tests et pas à l’œil'
 ];
-// Rejeu : les tests de l'application ont besoin de ses dépendances.
-export const replay = {
-  start: ['npm --prefix app ci --no-audit --no-fund'],
-  solution: ['npm --prefix app ci --no-audit --no-fund']
-};
