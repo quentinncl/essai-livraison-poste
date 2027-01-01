@@ -15,3 +15,6 @@ ARG APP_COMMIT=unknown
 ENV APP_VERSION=${APP_VERSION} APP_COMMIT=${APP_COMMIT}
 
 CMD ["node", "src/server.js"]
+
+# Cette version ne démarre pas sans savoir combien de jours un livre réservé est gardé.
+ENV APP_REQUIRED_ENV=RESERVATION_HOLD_DAYS
