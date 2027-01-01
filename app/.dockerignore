@@ -1,0 +1,5 @@
+# Ce qui ne doit jamais entrer dans une image, même si une ligne du Dockerfile copie tout le dossier.
+.env
+node_modules
+test
+reports
