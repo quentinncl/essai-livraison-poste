@@ -18,3 +18,5 @@ CMD ["node", "src/server.js"]
 
 # Cette version ne démarre pas sans savoir combien de jours un livre réservé est gardé.
 ENV APP_REQUIRED_ENV=RESERVATION_HOLD_DAYS
+
+ENV RESERVATION_HOLD_DAYS=7
