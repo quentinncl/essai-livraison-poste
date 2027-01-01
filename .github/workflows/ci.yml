@@ -80,7 +80,7 @@ jobs:
       statuses: read
     env:
       GH_TOKEN: ${{ github.token }}
-      RESULTAT: poste/debout
+      RESULTAT: poste/prete
     steps:
       - name: Attendre le résultat du test
         run: |
