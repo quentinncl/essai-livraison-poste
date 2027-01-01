@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
-# usine: Joue Camille, de ton équipe, qui pousse son travail dans my-project sur GitHub (usine collegue [cartes])
+# usine: Joue Camille, de ton équipe, qui pousse son travail dans my-project sur GitHub (usine collegue [cartes|duree])
 set -euo pipefail
 # shellcheck source=../../scripts/usine.d/_lib.sh
 source "$USINE_D/_lib.sh"
 
-# Un passage par lab. Chacun dit : le titre du commit, ce que le code doit contenir avant, et le changement.
+# Un passage par lab. Chacun dit : le titre du commit, le fichier et la ligne qu'il doit trouver avant, et le changement.
 #   tilleuls (revue)        la médiathèque déménage ; une « correction » de la date de retrait, glissée dedans, retire un jour
 #   cartes   (pipeline-ci)  les cartes en minuscules ; la vérification qui suit, elle, attend des majuscules
+#   duree    (deploiement)  la durée de mise de côté devient obligatoire ; seul l'environnement de test la reçoit
 AVANT_TILLEULS="nom: 'Les Tilleuls', ville: 'Valmorin'"
 AVANT_CARTES="const carte = String(body.numero_carte ?? '');"
 
 choisir() {
+  FICHIER=app/src/app.js
   case "$1" in
     tilleuls) SUJET="Déplace Les Tilleuls à Saint-Aubin-sur-Morin" AVANT="$AVANT_TILLEULS" ;;
     cartes) SUJET="Accepte les numéros de carte en minuscules" AVANT="$AVANT_CARTES" ;;
-    *) die "je ne connais pas « $1 ». Passages de Camille : tilleuls (lab revue), cartes (lab pipeline-ci)." ;;
+    duree) SUJET="Rend réglable la durée de mise de côté" AVANT="DB_HOST=valmorin-test-db" FICHIER=environnements/test.env ;;
+    *) die "je ne connais pas « $1 ». Passages de Camille : tilleuls (revue), cartes (pipeline-ci), duree (deploiement)." ;;
   esac
 }
 
@@ -25,8 +28,12 @@ changer() {
         -e "s/d.getUTCDate() + days)/d.getUTCDate() + days - 1)/" app/src/app.js
       ;;
     cartes) sed -i.bak "s/String(body.numero_carte ?? '');/String(body.numero_carte ?? '').trim().toLowerCase();/" app/src/app.js ;;
+    duree)
+      printf '\n# Cette version ne démarre pas sans savoir combien de jours un livre réservé est gardé.\nENV APP_REQUIRED_ENV=RESERVATION_HOLD_DAYS\n' >>app/Dockerfile
+      printf '# Jours pendant lesquels un livre réservé est mis de côté.\nRESERVATION_HOLD_DAYS=14\n' >>environnements/test.env
+      ;;
   esac
-  rm app/src/app.js.bak
+  rm -f app/src/app.js.bak
 }
 
 main() {
@@ -39,8 +46,10 @@ main() {
     ok "Ce travail de Camille est déjà dans $branch."
     exit 0
   fi
-  grep -qF "$AVANT" <<<"$(git show FETCH_HEAD:app/src/app.js)" \
-    || die "dans $branch sur GitHub, la ligne que Camille devait changer a déjà bougé. Appelle le formateur."
+  git cat-file -e "FETCH_HEAD:$FICHIER" 2>/dev/null \
+    || die "$FICHIER n'est pas encore dans $branch sur GitHub. Commite-le, pousse, puis recommence."
+  grep -qF "$AVANT" <<<"$(git show "FETCH_HEAD:$FICHIER")" \
+    || die "dans $branch sur GitHub, ce que Camille devait changer dans $FICHIER a déjà bougé. Appelle le formateur."
 
   # Une copie de travail jetable : ta branche et tes fichiers ne bougent pas.
   dir="$(mktemp -d)"

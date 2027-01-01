@@ -27,6 +27,8 @@ export const checks = avecIndice('livraison', 'retrouver', [
       const conteneur = await requireContainer(APP);
       const image = conteneur.Config.Image;
       assert(!/(:latest|^[^:@]+(\/[^:@]+)*)$/.test(image), `Attendu : un conteneur lancé par un numéro de version. Constaté : ${image}. Demain, que désignera ce nom ?`);
+      const { version } = (await ask('/version')).json ?? {};
+      assert(version === '1.0.0', `Attendu : la version d'avant en service. Constaté : « ${version} » tourne encore.`);
       const { condensat } = await exigerImage('1.0.0');
       assert((await condensatsDe(conteneur)).includes(condensat), `Attendu : l'image 1.0.0 du registre. Constaté : ${image}, qui n'est pas la même. L'as-tu reconstruite ?`);
       await requireReady();

@@ -76,6 +76,8 @@ annoncer() {
 deployer() {
   local env="$1" ref="$IMAGE@$2" name="valmorin-$1" port commit version reponse="" n
   port="$(port_de "$env")"
+  ensure_network
+  preparer_base "$env"
   if ! docker image inspect "$ref" >/dev/null 2>&1; then
     docker pull --quiet "$ref" >/dev/null 2>"${TMPDIR:-/tmp}/usine-suivre.err" \
       || { dire "$env : téléchargement impossible : $(tail -n 1 "${TMPDIR:-/tmp}/usine-suivre.err")"; return 1; }
@@ -140,8 +142,11 @@ main() {
         continue
       fi
       reglages="$(empreinte "$env")"
-      [[ "$courant" == "${vu[$env]:-}" && "$reglages" == "${vus_reglages[$env]:-}" ]] && continue
-      if [[ "$courant" == "${vu[$env]:-}" ]]; then
+      # Un conteneur supprimé à la main revient ; un conteneur qui refuse de démarrer, non : il attend un changement.
+      if [[ "$courant" == "${vu[$env]:-}" && "$reglages" == "${vus_reglages[$env]:-}" ]]; then
+        [[ "$(container_state "valmorin-$env")" == absent ]] || continue
+        dire "$env : le conteneur a disparu, je le relance"
+      elif [[ "$courant" == "${vu[$env]:-}" ]]; then
         dire "$env : réglages changés, je relance la même image"
       else
         dire "$env : nouvelle image désignée par ton pipeline, je la prends"

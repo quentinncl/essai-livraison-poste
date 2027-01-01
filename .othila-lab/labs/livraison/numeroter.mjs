@@ -71,8 +71,10 @@ export const checks = avecIndice('livraison', 'numeroter', [
     id: 'deuxieme-version',
     label: 'la version qui apporte les horaires est publiée, avec le bon numéro',
     run: async () => {
+      // Le bon numéro ne se dit pas : c'est la question de l'étape.
       if (!await imagePubliee('1.1.0')) {
         const autre = await imagePubliee('1.0.1') ? '1.0.1' : await imagePubliee('2.0.0') ? '2.0.0' : null;
+        assert(autre, "Attendu : une version publiée après la 1.0.0. Constaté : aucune. As-tu poussé son étiquette Git, et le pipeline est-il fini ?");
         assert(!autre, `Attendu : un autre numéro. Constaté : ${autre}. Ce changement ${autre === '1.0.1' ? "répare-t-il quelque chose, ou apporte-t-il quelque chose de neuf ?" : "casse-t-il quelque chose chez ceux qui utilisent déjà l'application ?"}`);
       }
       await exigerVersion('1.1.0');
@@ -84,7 +86,7 @@ export const checks = avecIndice('livraison', 'numeroter', [
     run: async () => {
       await requireContainer(APP);
       const { version } = (await ask('/version')).json ?? {};
-      assert(version === '1.1.0', `Attendu : /version répond 1.1.0. Constaté : « ${version} ». Quelle étiquette as-tu donnée à docker run ?`);
+      assert(version === '1.1.0', `Attendu : la version qui apporte les horaires. Constaté : /version répond « ${version} ». Quelle étiquette as-tu donnée à docker run ?`);
       assert((await ask('/')).json?.horaires, "Attendu : les horaires sur la page d'accueil. Constaté : absents. L'étiquette Git est-elle posée sur le bon commit ?");
     }
   })

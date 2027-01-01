@@ -9,7 +9,8 @@ export const COLLEGUE = 'camille.roy@valmorin.example'; // signe les commits de 
 // Ce que Camille pousse, un passage par lab : le titre de ses commits, le même que dans usine.d/collegue.sh.
 export const SUJETS = {
   tilleuls: 'Déplace Les Tilleuls à Saint-Aubin-sur-Morin',
-  cartes: 'Accepte les numéros de carte en minuscules'
+  cartes: 'Accepte les numéros de carte en minuscules',
+  duree: 'Rend réglable la durée de mise de côté'
 };
 
 export async function git(...args) {

@@ -27,6 +27,12 @@
         "pipeline-ci",
         "livraison"
       ]
+    },
+    {
+      "title": "J2 après-midi",
+      "labs": [
+        "deploiement"
+      ]
     }
   ]
 }
