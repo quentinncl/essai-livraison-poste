@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# usine — point d'entrée unique des commandes du cours.
+# Répartiteur : chaque commande est un fichier <commande>.sh, dans l'un de ces deux dossiers :
+#   scripts/usine.d/       fournie avec le projet, au départ
+#   .othila-lab/usine.d/   fournie avec les labs : elle arrive et se met à jour avec « npx lab update »
+set -euo pipefail
+
+USINE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+USINE_D="$USINE_ROOT/scripts/usine.d"
+USINE_LABS_D="$USINE_ROOT/.othila-lab/usine.d"
+export USINE_ROOT USINE_D USINE_LABS_D
+
+usage() {
+  echo "Usage : usine <commande> [arguments]"
+  echo
+  echo "Commandes :"
+  local file name desc
+  for file in "$USINE_D"/*.sh "$USINE_LABS_D"/*.sh; do
+    [[ -f "$file" ]] || continue
+    name="$(basename "$file" .sh)"
+    [[ "$name" == _* ]] && continue
+    desc="$(sed -n 's/^# usine: //p' "$file" | head -n 1)"
+    printf '  %-10s %s\n' "$name" "$desc"
+  done
+}
+
+cmd="${1:-help}"
+[[ $# -gt 0 ]] && shift
+
+case "$cmd" in
+  help | -h | --help)
+    usage
+    exit 0
+    ;;
+esac
+
+# Un nom de commande est un mot simple : jamais un chemin, jamais un fichier interne (_lib.sh).
+if [[ "$cmd" =~ ^[a-z][a-z0-9-]*$ ]]; then
+  for dir in "$USINE_LABS_D" "$USINE_D"; do
+    [[ -f "$dir/$cmd.sh" ]] && exec bash "$dir/$cmd.sh" "$@"
+  done
+fi
+echo "usine : commande inconnue « $cmd »." >&2
+echo >&2
+usage >&2
+exit 2

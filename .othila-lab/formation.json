@@ -1,0 +1,25 @@
+{
+  "id": "cicd",
+  "title": "Intégration et déploiement continus",
+  "lab": "0.20.0",
+  "reference": {
+    "remote": "upstream",
+    "branch": "main"
+  },
+  "prepare": "scripts/usine rebuild",
+  "seances": [
+    {
+      "title": "J1 matin",
+      "labs": [
+        "demarrage",
+        "conteneur"
+      ]
+    },
+    {
+      "title": "J1 après-midi",
+      "labs": [
+        "revue"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "cicd-labs",
+  "private": true,
+  "description": "Intégration et déploiement continus, en labs othila-lab",
+  "scripts": {
+    "lab": "lab"
+  },
+  "devDependencies": {
+    "@othila-academy/lab": "0.20.0"
+  }
+}
