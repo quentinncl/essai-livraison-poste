@@ -47,23 +47,24 @@ git push -u origin essai-secret
 gh run watch
 ```
 
-Quand c'est fini, cherche dans le journal les droits que GitHub a donnés, puis la recette :
+Quand c'est fini, cherche dans le journal les droits que GitHub a donnés, puis la recette. (La première ligne retrouve le
+numéro de l'exécution, et le garde sous le nom `id`.)
 
 ```bash
-gh run view --log | grep -A 3 "GITHUB_TOKEN Permissions"
-gh run view --log | grep -E "La recette|Elle a"
+id=$(gh run list --branch essai-secret --limit 1 --json databaseId --jq '.[0].databaseId')
+gh run view $id --log | grep -A 2 "GITHUB_TOKEN Permissions"
+gh run view $id --log | grep -E "Z (La recette|Elle a)"
 ```
 
 ```text
 GITHUB_TOKEN Permissions
 Contents: read
 Metadata: read
-```
-
-```text
 La recette : ***
 Elle a 24 lettres
 ```
+
+(Chez toi, chaque ligne commence par le nom du job, l'étape et l'heure.)
 
 Le pipeline a bien reçu la recette, puisqu'il sait la mesurer, et GitHub la cache dans le journal. Toi non plus, tu ne peux
 plus la relire : `gh secret list` ne montre que son nom. Un secret rangé là se remplace, il ne se consulte pas.
@@ -74,12 +75,14 @@ commande n'aurait pas plus de droits que lui.
 ## 2. Le code des autres
 
 `uses: actions/checkout@v7` lance du code écrit ailleurs, sur une machine qui connaît tes secrets. Ce qui suit le `@` dit
-lequel. Trois façons de le dire, et le code que chacune désigne aujourd'hui :
+lequel. Demande à GitHub ce que désignent aujourd'hui `main` et `v7` :
 
 ```bash
 gh api repos/actions/checkout/commits/main --jq .sha
 gh api repos/actions/checkout/commits/v7 --jq .sha
 ```
+
+Deux numéros de commit, et ils ne sont pas les mêmes : sous deux noms, deux codes différents.
 
 | Après le `@` | Ce que c'est | Qui peut le faire bouger |
 |---|---|---|
