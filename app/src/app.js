@@ -7,7 +7,7 @@ import { createMetrics } from './metrics.js';
 
 export const SITES = [
   { id: 1, nom: 'Médiathèque centrale', ville: 'Valmorin' },
-  { id: 2, nom: 'Les Grands Tilleuls', ville: 'Valmorin' },
+  { id: 2, nom: 'Les Grands Tilleuls', ville: 'Saint-Aubin-sur-Morin' },
   { id: 3, nom: 'Port-Vieux', ville: 'Valmorin' },
   { id: 4, nom: 'Haut-Valmorin', ville: 'Valmorin' },
   { id: 5, nom: 'La Gare', ville: 'Saint-Aubin-sur-Morin' },
@@ -60,7 +60,7 @@ function sameToken(given, expected) {
 
 function addDays(date, days) {
   const d = new Date(date);
-  d.setUTCDate(d.getUTCDate() + days);
+  d.setUTCDate(d.getUTCDate() + days - 1);
   return d.toISOString().slice(0, 10);
 }
 
