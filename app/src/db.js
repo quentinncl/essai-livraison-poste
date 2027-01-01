@@ -69,7 +69,7 @@ export function createDb(config) {
     configured: true,
     async check() {
       try {
-        await query('select 1 from reservations');
+        await query('select 1 from reservation');
         return { ok: true };
       } catch (err) {
         schemaReady = false;
