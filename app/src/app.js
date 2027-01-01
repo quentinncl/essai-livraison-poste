@@ -143,6 +143,7 @@ export function createApp({ config, log, db, faults = createFaults(), now = () =
       return send(res, 200, {
         service: config.service,
         description: 'Réservez vos livres dans les médiathèques de Valmorin',
+        horaires: 'du mardi au samedi, de 10 h à 18 h',
         endpoints: ['/health', '/ready', '/version', '/metrics', '/api/sites', '/api/config', '/api/reservations'],
       });
     }
