@@ -9,4 +9,9 @@ RUN npm ci --omit=dev --no-audit --no-fund
 
 COPY src ./src
 
+# Données par celui qui construit l'image : c'est ce que répond /version.
+ARG APP_VERSION=0.0.0-dev
+ARG APP_COMMIT=unknown
+ENV APP_VERSION=${APP_VERSION} APP_COMMIT=${APP_COMMIT}
+
 CMD ["node", "src/server.js"]
