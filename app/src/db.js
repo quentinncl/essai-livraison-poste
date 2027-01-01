@@ -47,6 +47,7 @@ export function createDb(config) {
   const pool = new pg.Pool({
     ...config,
     max: 5,
+    ssl: true, // les échanges avec la base sont chiffrés
     connectionTimeoutMillis: 2000,
     idleTimeoutMillis: 10000,
     query_timeout: 3000,
