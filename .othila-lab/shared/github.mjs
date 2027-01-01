@@ -6,15 +6,15 @@ import { run } from './run.mjs';
 
 export const WORKFLOW = 'ci.yml';
 
-// Les dernières exécutions de ci.yml, de la plus récente à la plus ancienne. filtre : paramètres de l'API (head_sha, branch…).
-export async function executions(filtre = {}) {
+// Les dernières exécutions d'un workflow (ci.yml par défaut), de la plus récente à la plus ancienne. filtre : paramètres de l'API (head_sha, branch…).
+export async function executions(filtre = {}, workflow = WORKFLOW) {
   const repo = await requireFork();
   const params = new URLSearchParams({ per_page: '30', ...filtre });
   try {
-    return (await ghApi(`/repos/${repo}/actions/workflows/${WORKFLOW}/runs?${params}`)).workflow_runs;
+    return (await ghApi(`/repos/${repo}/actions/workflows/${workflow}/runs?${params}`)).workflow_runs;
   } catch (error) {
     if (error.status !== 404) throw error;
-    throw new Error(`Attendu : un pipeline ${WORKFLOW} connu de GitHub. Constaté : aucun. L'as-tu poussé, dans .github/workflows/ ?`);
+    throw new Error(`Attendu : un pipeline ${workflow} connu de GitHub. Constaté : aucun. L'as-tu poussé, dans .github/workflows/ ?`);
   }
 }
 

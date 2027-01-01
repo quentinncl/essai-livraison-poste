@@ -37,7 +37,9 @@
     {
       "title": "J3",
       "labs": [
-        "garde-fou"
+        "garde-fou",
+        "securite",
+        "orchestration"
       ]
     }
   ]

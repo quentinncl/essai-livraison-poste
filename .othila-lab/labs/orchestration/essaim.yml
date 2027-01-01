@@ -1,0 +1,15 @@
+# Ce que tu demandes à l'orchestrateur. À copier dans environnements/essaim.yml.
+services:
+  guichet:
+    image: à remplir
+    env_file:
+      - production.env
+      - production.secret.env
+    networks: [essaim]
+    deploy:
+      replicas: 1
+
+networks:
+  essaim:
+    external: true
+    name: valmorin-essaim

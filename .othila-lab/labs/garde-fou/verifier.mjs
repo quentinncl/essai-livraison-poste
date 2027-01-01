@@ -47,7 +47,7 @@ export const checks = avecIndice('garde-fou', 'verifier', [
       const court = sha.slice(0, 7);
       const [execution] = await executions({ head_sha: sha, event: 'push' });
       assert(execution, `Attendu : une exécution pour ${court}. Constaté : aucune. Que montre l'onglet Actions ?`);
-      assert(execution.status !== 'waiting', `Attendu : le commit ${court} arrêté. Constaté : GitHub attend ton accord, comme si tout allait bien. Qu'attend le job production, avant de partir ?`);
+      assert(execution.status !== 'waiting', `Attendu : le commit ${court} arrêté. Constaté : GitHub attend ton accord, comme si tout allait bien. Qu'attend le job production avant de partir, et que prouve le résultat que tu as choisi ?`);
       assert(execution.status === 'completed', `Attendu : une exécution terminée. Constaté : encore en cours. gh run watch, puis relance le check.`);
       assert(!(await misesEnProduction()).some((m) => m.sha === sha), `Attendu : le commit ${court} arrêté avant la production. Constaté : il y est arrivé, alors que personne ne peut réserver avec lui. Lequel des deux résultats ton job attend-il, et que prouve ce résultat ?`);
       assert(prete, `Attendu : le résultat du test sur le commit ${court}. Constaté : ton poste n'a rien écrit. usine suivre tourne-t-elle, et l'as-tu relancée ce matin ?`);
