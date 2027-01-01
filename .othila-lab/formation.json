@@ -1,7 +1,7 @@
 {
   "id": "cicd",
   "title": "Intégration et déploiement continus",
-  "lab": "0.20.0",
+  "lab": "0.21.0",
   "reference": {
     "remote": "upstream",
     "branch": "main"
@@ -24,7 +24,8 @@
     {
       "title": "J2 matin",
       "labs": [
-        "pipeline-ci"
+        "pipeline-ci",
+        "livraison"
       ]
     }
   ]

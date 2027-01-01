@@ -7,7 +7,7 @@ Et pendant que tu la prépares, Camille, de ton équipe, touche au même fichier
 
 Trois mots : un commit est une photo de ton travail, avec un message qui dit pourquoi ; une branche est une suite de commits
 à part ; une pull request demande à faire entrer une branche dans une autre. Ta branche principale s'appelle my-project :
-c'est le « main » de ton projet. Avant la première étape, fais la page docs/cours/revue.md (10 minutes).
+c'est le « main » de ton projet. Commence par la page de cours (10 minutes).
 
 Tu arrives par un rattrapage ? Ton travail du matin est déjà commité : change de nouveau la phrase d'accueil de
 app/src/app.js avant de commencer, pour avoir deux choses à ranger.`;

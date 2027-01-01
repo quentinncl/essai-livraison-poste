@@ -9,8 +9,7 @@ Le vocabulaire de GitHub Actions : un workflow est un fichier de .github/workflo
 et contient des jobs ; un job tourne sur une machine neuve (runs-on:) et enchaîne des étapes (steps:) ; une étape lance une
 commande (run:) ou une action toute faite (uses:). L'onglet Actions de ton dépôt garde le journal de chaque exécution.
 
-Travaille comme hier : une branche, une pull request, puis la fusion. Avant la première étape, fais la page
-.othila-lab/cours/pipeline-ci.md (10 minutes).`;
+Travaille comme hier : une branche, une pull request, puis la fusion. Commence par la page de cours (10 minutes).`;
 export const objectives = [
   'écrire un pipeline qui teste chaque changement, et lire ce qu’il a fait',
   'prouver qu’il sait échouer',

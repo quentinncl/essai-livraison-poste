@@ -12,6 +12,19 @@ export async function inspectImage(ref) {
   return code === 0 ? JSON.parse(stdout)[0] : null;
 }
 
+// Les condensats sous lesquels l'image d'un conteneur est connue des registres ; vide pour une image construite sur place.
+export async function condensatsDe(conteneur) {
+  const image = await inspectImage(conteneur.Image);
+  return (image?.RepoDigests ?? []).map((ref) => ref.split('@')[1]);
+}
+
+// Construit l'image de app/ avec une version d'essai, et rend les réglages écrits dedans. Le cache la rend rapide.
+export async function reglagesConstruits(version) {
+  const r = await run('docker', ['build', '-q', '--build-arg', `APP_VERSION=${version}`, '--build-arg', 'APP_COMMIT=essai', 'app'], { timeout: 90000 });
+  assert(r.code === 0, `Attendu : une image qui se construit. Constaté : ${tail(r.stderr, 2)}`);
+  return (await inspectImage(r.stdout.trim().split('\n').pop())).Config.Env ?? [];
+}
+
 const unpack = (buffer) => {
   if (buffer[0] === 0x1f && buffer[1] === 0x8b) return gunzipSync(buffer);
   if (buffer.readUInt32LE?.(0) === 0xfd2fb528) return zstdDecompressSync(buffer);

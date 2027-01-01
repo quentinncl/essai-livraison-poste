@@ -6,7 +6,7 @@ dépendances installées, et personne ne sait dire où est sa base. Tu vas en fa
 pour la lancer, et rien d'autre.
 
 Trois mots : une image est un paquet prêt à lancer ; un conteneur est une image en marche ; un Dockerfile est la recette de
-l'image. Avant la première étape, fais la page docs/cours/conteneur.md (15 minutes, sur des essais jetables).
+l'image. Commence par la page de cours (15 minutes, sur des essais jetables).
 
 Deux noms sont imposés, les checks les cherchent : reservations-db pour la base, reservations pour l'application. Ne commite
 rien ce matin : ranger ce travail, c'est le sujet de cet après-midi.`;

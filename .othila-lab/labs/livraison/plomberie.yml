@@ -1,0 +1,29 @@
+# Deux étapes de plomberie, à coller telles quelles au début de ton job de publication, juste après actions/checkout.
+# La première calcule trois valeurs, que les étapes suivantes lisent ainsi :
+#   ${{ steps.nom.outputs.image }}     ghcr.io/<toi>/<ton dépôt>, en minuscules
+#   ${{ steps.nom.outputs.version }}   1.0.0 si tu as poussé l'étiquette Git v1.0.0 ; sinon dev-<début du commit>
+#   ${{ steps.nom.outputs.tags }}      les étiquettes de l'image : le commit, et la version s'il y en a une
+# La seconde ouvre ton registre, avec un jeton que GitHub prête au pipeline le temps de l'exécution. Aucun secret à créer.
+
+      - name: Nom et version de l'image
+        id: nom
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="dev-${GITHUB_SHA::7}"
+          tags="$image:$GITHUB_SHA"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            tags="$tags,$image:$version"
+          fi
+          {
+            echo "image=$image"
+            echo "version=$version"
+            echo "tags=$tags"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Connexion au registre
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
