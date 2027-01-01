@@ -65,7 +65,9 @@ jobs:
         with:
           context: app
           push: true
-          tags: ${{ steps.nom.outputs.tags }}
+          tags: |
+            ${{ steps.nom.outputs.tags }}
+            ${{ steps.nom.outputs.image }}:test
           build-args: |
             APP_VERSION=${{ steps.nom.outputs.version }}
             APP_COMMIT=${{ github.sha }}
