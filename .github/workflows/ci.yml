@@ -76,6 +76,7 @@ jobs:
   production:
     needs: publier
     runs-on: ubuntu-24.04
+    environment: production
     permissions:
       packages: write
     steps:
