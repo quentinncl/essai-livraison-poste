@@ -7,7 +7,7 @@ import { exigerImage } from '../../shared/registre.mjs';
 
 export const title = 'Retrouver une version';
 export const explain = 'On te demande quelle version tourne. Comment réponds-tu, et pourquoi « latest » ne suffit pas ?';
-export const instructions = `La Verrière ouvre finalement avec un mois de retard : il faut remettre la version d'avant en service, tout de suite.
+export const instructions = `Les horaires sont faux, et des habitants trouvent porte close. En attendant les bons, remets la version d'avant en service.
 Fais-le sans reconstruire d'image et sans toucher au code. Puis prouve, avec une seule requête, quelle version tourne.
 
 À expliquer (npx lab submit) : on te demande quelle version tourne. Comment réponds-tu, et pourquoi « latest » ne suffit pas ?`;
@@ -34,12 +34,11 @@ export const checks = avecIndice('livraison', 'retrouver', [
   }),
   distant({
     id: 'version-dite',
-    label: 'l’application répond elle-même « 1.0.0 », avec ses six médiathèques',
+    label: 'l’application répond elle-même « 1.0.0 », et les faux horaires ont disparu',
     run: async () => {
       const { version } = (await ask('/version')).json ?? {};
       assert(version === '1.0.0', `Attendu : /version répond 1.0.0. Constaté : « ${version} ».`);
-      const sites = (await ask('/api/sites')).json ?? [];
-      assert(sites.length === 6, `Attendu : six médiathèques, comme dans la 1.0.0. Constaté : ${sites.length}. Sur quel commit as-tu posé v1.0.0 ?`);
+      assert(!(await ask('/')).json?.horaires, "Attendu : la page d'accueil de la 1.0.0, sans horaires. Constaté : ils y sont. Sur quel commit as-tu posé v1.0.0 ?");
     }
   })
 ]);

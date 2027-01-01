@@ -16,8 +16,9 @@ export const instructions = `Un commit se retrouve, mais il ne dit rien à un ha
      git tag v1.0.0
      git push origin v1.0.0
 
-2. La deuxième. Une septième médiathèque ouvre : « La Verrière », à Saint-Aubin-sur-Morin. Ajoute-la dans app/src/app.js. Choisis
-   le numéro de cette version, écris sa section dans CHANGELOG.md, au-dessus de l'autre, fusionne, puis étiquette et pousse.
+2. La deuxième. Les habitants veulent les horaires sur la page d'accueil. Dans app/src/app.js, sous la ligne description:,
+   ajoute horaires: 'du mardi au samedi, de 10 h à 18 h'. Choisis le numéro de cette version, écris sa section dans
+   CHANGELOG.md, au-dessus de l'autre, fusionne, puis étiquette et pousse.
 
 Mets ensuite cette deuxième version en service sur ton poste, par son numéro.
 
@@ -25,7 +26,7 @@ Mets ensuite cette deuxième version en service sur ton poste, par son numéro.
 
 export const prediction = {
   promptId: 'cicd-livraison-numeroter-suivante',
-  question: 'Après 1.0.0, tu ajoutes une médiathèque à la liste. Rien d’autre ne change. Quelle est la version suivante ?',
+  question: 'Après 1.0.0, tu ajoutes les horaires à la page d’accueil. Rien d’autre ne change. Quelle est la version suivante ?',
   choices: ['1.0.1', '1.1.0', '2.0.0'],
   expected: '1.1.0'
 };
@@ -68,7 +69,7 @@ export const checks = avecIndice('livraison', 'numeroter', [
   }),
   distant({
     id: 'deuxieme-version',
-    label: 'la version qui apporte la septième médiathèque est publiée, avec le bon numéro',
+    label: 'la version qui apporte les horaires est publiée, avec le bon numéro',
     run: async () => {
       if (!await imagePubliee('1.1.0')) {
         const autre = await imagePubliee('1.0.1') ? '1.0.1' : await imagePubliee('2.0.0') ? '2.0.0' : null;
@@ -79,13 +80,12 @@ export const checks = avecIndice('livraison', 'numeroter', [
   }),
   distant({
     id: 'deuxieme-en-service',
-    label: 'elle tourne sur ton poste, avec ses sept médiathèques',
+    label: "elle tourne sur ton poste, et la page d'accueil donne les horaires",
     run: async () => {
       await requireContainer(APP);
       const { version } = (await ask('/version')).json ?? {};
       assert(version === '1.1.0', `Attendu : /version répond 1.1.0. Constaté : « ${version} ». Quelle étiquette as-tu donnée à docker run ?`);
-      const sites = (await ask('/api/sites')).json ?? [];
-      assert(sites.length === 7 && sites.some((s) => s.nom === 'La Verrière'), `Attendu : sept médiathèques, dont La Verrière. Constaté : ${sites.length}. L'étiquette Git est-elle posée sur le bon commit ?`);
+      assert((await ask('/')).json?.horaires, "Attendu : les horaires sur la page d'accueil. Constaté : absents. L'étiquette Git est-elle posée sur le bon commit ?");
     }
   })
 ]);
@@ -93,7 +93,7 @@ export const checks = avecIndice('livraison', 'numeroter', [
 export const hints = [
   'Trois nombres : lequel change quand on casse quelque chose chez les autres, quand on ajoute, quand on répare ?',
   'MAJEUR.MINEUR.CORRECTIF. Ajouter sans rien casser fait monter celui du milieu, et remet le dernier à zéro. Une étiquette Git se pose sur un commit : vérifie que my-project est à jour avant.',
-  'CHANGELOG.md : « ## 1.1.0 » puis « - Une septième médiathèque : La Verrière. », et dessous « ## 1.0.0 ». Après la fusion : git switch my-project ; git pull ; git tag v1.1.0 ; git push origin v1.1.0. Puis docker rm -f reservations, et docker run avec ghcr.io/<toi>/<dépôt>:1.1.0.'
+  'CHANGELOG.md : « ## 1.1.0 » puis « - La page d’accueil donne les horaires. », et dessous « ## 1.0.0 ». Après la fusion : git switch my-project ; git pull ; git tag v1.1.0 ; git push origin v1.1.0. Puis docker rm -f reservations, et docker run avec ghcr.io/<toi>/<dépôt>:1.1.0.'
 ];
 
 export const points = 125;
