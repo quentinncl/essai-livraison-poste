@@ -58,7 +58,7 @@ main() {
       mkdir -p "$(dirname "$BILAN")"
       echo "${ligne#BILAN }" >"$BILAN"
       echo
-      jq -r '"Bilan : \(.promises) réservations enregistrées, \(.reprises) à refaire. L’habitant le moins chanceux a attendu \(.attente / 100 | round / 10) s."' "$BILAN"
+      jq -r '"Bilan : \(.promises) réservations enregistrées, \(.reprises) à refaire. L’habitant le moins chanceux a attendu \(if .attente < 1000 then "\(.attente) ms" else "\(.attente / 100 | round / 10) s" end)."' "$BILAN"
     else
       echo "$ligne"
     fi
