@@ -5,13 +5,14 @@ on:
   push:
     branches: [my-project]
 
-permissions: write-all
+permissions:
+  contents: read
 
 jobs:
   annoncer:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@v7
       - name: Annoncer la nouveauté
         run: |
           echo "## Du nouveau à Valmorin" | tee -a "$GITHUB_STEP_SUMMARY"
