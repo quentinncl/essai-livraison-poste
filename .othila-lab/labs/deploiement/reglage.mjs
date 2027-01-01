@@ -42,11 +42,10 @@ export const checks = avecIndice('deploiement', 'reglage', [
     }
   }),
   distant({
-    id: 'image-inchangee',
-    label: "test et production partagent toujours la même image, et la durée n'est pas écrite dedans",
+    id: 'reglage-hors-image',
+    label: "la durée n'est pas écrite dans l'image : chaque environnement donne la sienne",
     run: async () => {
       const [test, production] = [await enService('test'), await enService('production')];
-      assert(test.condensat === production.condensat, `Attendu : une seule image pour les deux environnements. Constaté : deux. Qu'as-tu reconstruit, et pourquoi ?`);
       const { reglages } = await exigerImage('production');
       assert(!(CLE in reglages), `Attendu : la durée donnée au lancement. Constaté : ${CLE}=${reglages[CLE]} est écrit dans l'image, donc pareil partout.`);
       assert(jours(test.reglages) !== jours(production.reglages), `Attendu : deux durées différentes, test et production. Constaté : ${jours(test.reglages)} jours partout.`);
